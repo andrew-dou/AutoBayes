@@ -18,8 +18,8 @@ NUTS on a CPU or GPU through JAX, and gives back brms's post-processing.
 pip install "autobayes[jax] @ git+https://github.com/andrew-dou/AutoBayes"
 ```
 
-Python 3.11. The `jax` extra adds the NumPyro sampler for CPU and GPU. Dependencies are pinned to the tested stack, so
-install into a fresh virtual environment.
+Python 3.11. The `jax` extra adds the JAX/NumPyro sampler, and a GPU also needs a CUDA build of the same JAX version.
+Dependencies are pinned to the tested stack, so install into a fresh virtual environment.
 
 ## Quick start
 
