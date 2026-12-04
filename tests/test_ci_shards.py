@@ -1,10 +1,11 @@
-"""CI shards (``AUTOBAYES_SHARD="k/n"``, tests/conftest.py): every selected test runs in exactly one shard, every job
+"""CI shards (``AUTOBAYES_SHARD="k/n"``, tests/shards.py): every selected test runs in exactly one shard, every job
 computes the same split, and an oracle case's tests stay together."""
 import os
 import subprocess
 import sys
 
-from tests.conftest import REPO, assign_shards, shard_key
+from tests.conftest import REPO
+from tests.shards import assign_shards, load_durations, shard_key, shard_weights
 
 
 def test_shard_key_groups_by_file_and_by_oracle_case():
@@ -16,12 +17,20 @@ def test_shard_key_groups_by_file_and_by_oracle_case():
 
 
 def test_assign_shards_covers_every_key_once_and_balances():
-    sizes = {f"k{i:02d}": (i % 7) + 1 for i in range(50)} | {"big": 30}
-    owner = assign_shards(sizes, 4)
-    assert set(owner) == set(sizes) and set(owner.values()) == {0, 1, 2, 3}
-    loads = [sum(size for key, size in sizes.items() if owner[key] == slot) for slot in range(4)]
-    assert max(loads) - min(loads) <= max(sizes.values())
-    assert assign_shards(dict(reversed(list(sizes.items()))), 4) == owner          # independent of collection order
+    weights = {f"k{i:02d}": float((i % 7) + 1) for i in range(50)} | {"big": 30.0}
+    owner = assign_shards(weights, 4)
+    assert set(owner) == set(weights) and set(owner.values()) == {0, 1, 2, 3}
+    loads = [sum(w for key, w in weights.items() if owner[key] == slot) for slot in range(4)]
+    assert max(loads) - min(loads) <= max(weights.values())
+    assert assign_shards(dict(reversed(list(weights.items()))), 4) == owner        # independent of collection order
+
+
+def test_unmeasured_groups_weigh_their_test_count():
+    seconds, per_test = load_durations()
+    assert seconds and per_test > 0 and all(v >= 0 for v in seconds.values())
+    measured = next(iter(seconds))
+    weights = shard_weights({measured: 3, "tests/test_new_file.py": 4}, seconds, per_test)
+    assert weights == {measured: seconds[measured], "tests/test_new_file.py": 4 * per_test}
 
 
 def _collect(files, shard=None):

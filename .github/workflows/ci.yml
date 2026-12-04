@@ -1,10 +1,13 @@
 name: fast checks
 
 # CPU only, on the pinned stack in uv.lock. Evidence for that environment, not for other
-# versions. The suite runs as six parallel shards (AUTOBAYES_SHARD, tests/conftest.py), each
-# inside its own time limit. The slow sampling suite is a separate manual workflow (slow.yml).
+# versions. The suite runs as six parallel shards (AUTOBAYES_SHARD, tests/shards.py), balanced
+# on measured durations: when they drift apart, refresh tests/shard_durations.json from a run's
+# junit artifacts with tools/shard_durations.py. Pull requests and pushes to main run it once
+# each. The slow sampling suite is a separate manual workflow (slow.yml).
 on:
   push:
+    branches: [main]
   pull_request:
 
 concurrency:

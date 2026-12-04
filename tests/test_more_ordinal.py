@@ -303,7 +303,7 @@ def test_category_specific_effects_by_hand(family):
     tau = tau_c + x.mean() * b
     g_mu, g_cs, g_tau = _graph(m, p, ["mu", "mu_cs", "b_Intercept"])
     np.testing.assert_allclose(g_mu, mu, rtol=1e-14)
-    np.testing.assert_allclose(g_cs, eta, rtol=1e-14)
+    np.testing.assert_allclose(g_cs, eta, rtol=1e-14, atol=1e-15)     # atol: where the O(1) terms cancel, summation order moves the last bits
     np.testing.assert_allclose(g_tau, tau, rtol=1e-14)
     assert m.pymc_model.named_vars_to_dims["mu_cs"] == ("__obs__", "Intercept_dim")
     assert m.pymc_model.named_vars_to_dims["cs(w)"] == ("Intercept_dim",)

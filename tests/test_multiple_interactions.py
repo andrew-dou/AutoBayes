@@ -402,7 +402,7 @@ def test_binomial_filtering_and_removed_levels():
 
 
 def test_documented_example_builds():
-    from examples.m3a3_multiple_interactions import build_example
+    from examples.multiple_interactions import build_example
 
     model = build_example()
     assert model.spec.interactions == (("dose", "arm"), ("time", "arm"), ("dose", "region"))

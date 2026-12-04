@@ -344,7 +344,7 @@ def test_generated_group_names_and_reserved_offsets():
 
 
 def test_build_only_example():
-    from examples.m3c3_multiple_intercepts import build_example
+    from examples.crossed_intercepts import build_example
     m=build_example()
     assert m.spec.groups == ('county','year')
     assert m.design.group_slices == {'county':slice(0,3),'year':slice(3,5)}

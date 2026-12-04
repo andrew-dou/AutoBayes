@@ -230,7 +230,9 @@ def test_gev_mean_offset_against_50_digit_values():
            1e-12: 0.577215664902521916601841, 1e-6: 0.5772166539584356686368774, 0.009: 0.5861913968464707102907008,
            0.0101: 0.5872987241944551095427463, 0.3: 0.9935177754918592856039039, 0.9: 9.459452998520813151436097,
            0.999: 999.423195680275741856839}
-    np.testing.assert_allclose(gev_mean_offset(np.array(list(ref))), np.array(list(ref.values())), rtol=2e-14)
+    # rtol: at xi = 0.0101, just past the series, lgamma(1 - xi) is evaluated near its root at 1, and its last digits
+    # differ between platforms' libm (2.1e-14 relative on Linux, under 2e-14 on macOS)
+    np.testing.assert_allclose(gev_mean_offset(np.array(list(ref))), np.array(list(ref.values())), rtol=5e-14)
     assert gev_mean_offset(np.array(0.0)) == pytest.approx(EULER_GAMMA, rel=1e-16)
     assert np.isinf(gev_mean_offset(np.array([1.0, 1.5, 20.0]))).all()
 

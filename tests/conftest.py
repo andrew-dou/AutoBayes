@@ -122,25 +122,7 @@ def pytest_collection_modifyitems(config, items):
 
 # -- CI shards ------------------------------------------------------------------------------------------------------------
 # AUTOBAYES_SHARD="k/n" (1 <= k <= n) keeps the k-th of n slices of the selected tests, so CI runs the suite as n parallel
-# jobs. A file's tests stay in one slice, except the oracle baseline's, which stay together per case (its module fixture
-# is built once per case). Slices are balanced greedily on test counts after `-m` has deselected, so every job computes
-# the same split.
-SHARD_BY_CASE = frozenset({"tests/oracle/test_baseline.py"})
-
-
-def shard_key(nodeid: str, case: str | None) -> str:
-    path = nodeid.split("::")[0]
-    return f"{path}[{case}]" if path in SHARD_BY_CASE and case is not None else path
-
-
-def assign_shards(sizes: dict[str, int], n: int) -> dict[str, int]:
-    """Each key's slice, 0-based: the largest groups first, each to the least loaded slice, ties to the lowest index."""
-    loads, owner = [0] * n, {}
-    for key in sorted(sizes, key=lambda k: (-sizes[k], k)):
-        slot = min(range(n), key=lambda s: (loads[s], s))
-        owner[key] = slot
-        loads[slot] += sizes[key]
-    return owner
+# jobs. The split is in tests/shards.py.
 
 
 class _ShardPlugin:
@@ -149,11 +131,13 @@ class _ShardPlugin:
 
     @pytest.hookimpl(trylast=True)                         # after `-m` and `-k` have deselected
     def pytest_collection_modifyitems(self, config, items):
+        from tests.shards import assign_shards, load_durations, shard_key, shard_weights
+
         keys = [shard_key(it.nodeid, getattr(getattr(it, "callspec", None), "id", None)) for it in items]
         sizes: dict[str, int] = {}
         for key in keys:
             sizes[key] = sizes.get(key, 0) + 1
-        owner = assign_shards(sizes, self.n)
+        owner = assign_shards(shard_weights(sizes, *load_durations()), self.n)
         keep, drop = [], []
         for item, key in zip(items, keys):
             (keep if owner[key] == self.k - 1 else drop).append(item)
