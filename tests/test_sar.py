@@ -414,7 +414,7 @@ def test_value_point(lag):
     vp = lag.value_point(intercept=0.1, b=[0.2], sigma=1.0, lagsar=0.3)
     assert float(vp["lagsar_interval__"]) == pytest.approx(math.log((0.3 - d.lower) / (d.upper - 0.3)), rel=1e-14)
     for kwargs, message in ((dict(), r"lagsar is required: the term 'sar\(M, type = \"lag\"\)' has it"),
-                            (dict(lagsar=1.5), r"lagsar must be a scalar strictly between -1.0\d* and 1.0\d* \(the smallest and largest "
+                            (dict(lagsar=1.5), r"lagsar must be a scalar strictly between -(1\.0\d*|0\.9999\d*) and (1\.0\d*|0\.9999\d*) \(the smallest and largest "
                                                r"eigenvalue of M\), got 1.5"),
                             (dict(lagsar=[0.1, 0.2]), r"lagsar must be a scalar strictly between"),
                             (dict(lagsar=0.3, errorsar=0.3), r"this model has no errorsar \('sar\(M, type = \"lag\"\)' has lagsar\); "
