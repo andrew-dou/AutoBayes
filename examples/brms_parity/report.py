@@ -328,7 +328,7 @@ def main(path: str, previous: str | None, out: str | None, pdf: bool) -> Path:
     root = Path(__file__).resolve().parents[2]
     dest = Path(out) if out else root / "docs" / "brms-parity" / "reports" / f"benchmark-{date}.tex"
     parts = [PREAMBLE, rf"\title{{AutoBayes against brms: where the speed comes from}}",
-             rf"\author{{Benchmark run of {esc(date)}, prepared for Andrew}}", rf"\date{{{esc(date)}}}", "",
+             rf"\author{{Andrew Dou}}", rf"\date{{{esc(date)}}}", "",
              r"\begin{document}", r"\maketitle", ""]
     if smoke:
         parts.append(r"\begin{center}\fbox{\parbox{0.9\textwidth}{\textbf{Smoke run.} One chain, 50 warm-up and 50 kept "
