@@ -1,4 +1,4 @@
-"""The brms syntax corpus (tests/brms_syntax/, docs/brms-parity/reports/syntax-audit.pdf): what AutoBayes does with each of
+"""The brms syntax corpus (tests/brms_syntax/, docs/brms-parity/reports/syntax-audit.pdf at commit 1dcaef5): what AutoBayes does with each of
 its brms formulas must stay what ``corpus.json`` records.
 
 - An accepted formula (outcome ``match``) must keep building a model whose reading equals brms 2.23's ``make_standata()``

@@ -1,6 +1,6 @@
 # Syntax fixes from the audit (F08)
 
-The syntax audit (#85, docs/brms-parity/reports/syntax-audit.pdf) read 248 brms formulas with brms 2.23 and with AutoBayes.
+The syntax audit (#85, [report](https://github.com/andrew-dou/AutoBayes/blob/1dcaef5d108271cce0987ceac016ce3bd98e7c28/docs/brms-parity/reports/syntax-audit.pdf)) read 248 brms formulas with brms 2.23 and with AutoBayes.
 F08 fixes what it found in the formula language; every changed corpus entry (`tests/brms_syntax/corpus.json`) now matches
 brms's `standata()` or is refused with a message naming its construct. After F08 the corpus has 134 matches, 113 named
 refusals and one documented difference (D9), and no silent misreading, unclear refusal or crash.

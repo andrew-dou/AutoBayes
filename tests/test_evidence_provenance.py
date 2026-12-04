@@ -1,5 +1,5 @@
 """Evidence handling: unique run directories, refusal of history and existing runs before any
-write, no overwrites, and byte-level checks that the committed history is untouched. The
+write, no overwrites, and byte-level checks that committed records are untouched. The
 allocation tests run against fake repositories in ``tmp_path`` with an injected clock, so they
 are deterministic and touch nothing in this checkout."""
 import hashlib
@@ -140,9 +140,9 @@ def test_fit_record_schema_and_exclusive_write(model, small_fit, evidence_dir):
         write_evidence(evidence_dir, "schema_check_record.json", "{}")
 
 
-def test_committed_history_bytes_match_head(evidence_dir):
-    """The committed evidence files have exactly their committed bytes after this run has
-    allocated its directory and written into it."""
-    head = committed_bytes(REPO, ["docs/history/m0-evidence", "docs/history/m1-evidence"])
-    assert len(head) >= 10, "expected the committed evidence files to be tracked"
+def test_committed_records_bytes_match_head(evidence_dir):
+    """The committed benchmark records under docs/ have exactly their committed bytes after this run
+    has allocated its directory and written into it."""
+    head = committed_bytes(REPO, ["docs/brms-parity/reports"])
+    assert len(head) >= 4, "expected the committed benchmark records to be tracked"
     assert working_tree_bytes(REPO, list(head)) == head

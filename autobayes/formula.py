@@ -167,7 +167,7 @@ _CAR_RE = re.compile(r"^car\s*\(", re.S)                       # brms's spatial 
 _TIMECOR_RE = re.compile(r"^(unstr|cosy)\s*\(", re.S)                                               # brms's unstr() and cosy() (F03b; autobayes.timecor)
 SUPPORTED_TRANSFORMS = expressions.SUPPORTED   # G04: what in-formula transforms are read (docs/expressions.md)
 
-COUNT_CAP = 10**6   # the validated domain for binomial counts per row (docs/history/m2-decision.md, repair record)
+COUNT_CAP = 10**6   # the validated domain for binomial counts per row (docs/history/m2-decision.md at commit 1dcaef5, repair record)
 
 
 class FormulaError(ValueError):
@@ -210,7 +210,7 @@ def poly_contrasts(k: int) -> np.ndarray:
 
 @dataclass(frozen=True)
 class Categorical:
-    """A categorical main effect: treatment or full-level coding (docs/history/m3c2-decision.md).
+    """A categorical main effect: treatment or full-level coding (docs/history/m3c2-decision.md at commit 1dcaef5).
 
     ``levels`` are the distinct string labels present in the fitted rows in ``sorted`` order
     (empty until the data are seen); ``reference`` is the declared reference label, which
@@ -3244,7 +3244,7 @@ _FLOAT_EXACT = 2 ** 53          # float64 represents every integer up to here ex
 
 
 def _label(v) -> str:
-    """The string label of one categorical value (docs/history/m3a1-decision.md, repair record).
+    """The string label of one categorical value (docs/history/m3a1-decision.md at commit 1dcaef5, repair record).
 
     Integers of any width and sign map to their exact decimal string; floats only when finite,
     integral and at most 2**53 in magnitude; strings are themselves. Booleans, complex numbers,

@@ -100,7 +100,7 @@ print(json.dumps({"star": star, "on_import": mine, "messages": [str(x.message) f
 
 def test_user_facing_text_imports_the_moved_names_from_their_modules():
     """The README, the current documentation, the examples and the CI workflows do not reach a moved name at the top level
-    (docs/history/ keeps the milestone record as it was)."""
+    (the milestone record, docs/history/ at commit 1dcaef5, was left as it was)."""
     names = "|".join(MOVED)
     pattern = re.compile(rf"\b(?:ab|autobayes)\.(?:{names})\b|from autobayes import [^\n]*\b(?:{names})\b")
     files = [REPO / "README.md", *(REPO / "docs").glob("*.md"), *(REPO / "docs" / "brms-parity").glob("*.md"),

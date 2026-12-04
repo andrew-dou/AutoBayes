@@ -4,7 +4,7 @@ brms codes an ordered factor predictor with R's polynomial contrasts, `contr.pol
 the levels `lo < mid < hi` has the design columns `fo.L` and `fo.Q` (the coefficients `b_fo.L`, `b_fo.Q`), a linear and a
 quadratic trend across the ordered levels, not treatment dummies. AutoBayes reads it the same way. Before F08 it built
 treatment dummies against the declared level and said nothing: the syntax audit's one silent misreading
-(`pop_ordered_factor`, docs/brms-parity/reports/syntax-audit.pdf).
+(`pop_ordered_factor`, [syntax audit](https://github.com/andrew-dou/AutoBayes/blob/1dcaef5d108271cce0987ceac016ce3bd98e7c28/docs/brms-parity/reports/syntax-audit.pdf)).
 
 ```python
 data["fo"] = pd.Categorical(data["fo"], categories=["lo", "mid", "hi"], ordered=True)

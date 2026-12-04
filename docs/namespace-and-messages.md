@@ -1,6 +1,6 @@
 # Namespace and messages (F09)
 
-The syntax audit (#85, docs/brms-parity/reports/syntax-audit.pdf, recommendations 5 to 7) found the top-level namespace carrying
+The syntax audit (#85, [report](https://github.com/andrew-dou/AutoBayes/blob/1dcaef5d108271cce0987ceac016ce3bd98e7c28/docs/brms-parity/reports/syntax-audit.pdf), recommendations 5 to 7) found the top-level namespace carrying
 the agent scaffold's session API and the term model's internals, and the library's messages carrying the project's milestone
 jargon. F09 removes both and records the call-surface differences that had no divergence row.
 
@@ -16,8 +16,9 @@ them in.
 | `NonlinearSpec` | `autobayes.nonlinear` |
 
 `DeviceError` stays exported: `fit()` raises it for a device JAX cannot see, so a user catches it as `ab.DeviceError`, like
-`ab.FormulaError` and `ab.PriorError`. The modules `ab.session` and `ab.diagnostics` stay reachable. The milestone examples
-(`examples/m*.py`) and the CI workflows import from the modules; `docs/history/` keeps the milestone record as it was.
+`ab.FormulaError` and `ab.PriorError`. The modules `ab.session` and `ab.diagnostics` stay reachable. The examples
+(`examples/*.py`) and the CI workflows import from the modules. The milestone record
+([`docs/history/`](https://github.com/andrew-dou/AutoBayes/tree/1dcaef5d108271cce0987ceac016ce3bd98e7c28/docs/history) at commit 1dcaef5) was left as it was.
 
 **Messages.** `describe()` names the family: "AutoBayes Gaussian model", "AutoBayes Bernoulli model", "AutoBayes binomial model"
 (and "AutoBayes multivariate Gaussian model", "AutoBayes Gaussian model with a non-linear formula") in place of the milestone tags

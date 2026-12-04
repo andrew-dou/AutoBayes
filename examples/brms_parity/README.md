@@ -1,7 +1,8 @@
 # AutoBayes next to brms: a tour and a benchmark
 
-These scripts produce the demonstrations and the head-to-head numbers in
-[the status report](../../docs/brms-parity/reports/autobayes-status.pdf). Every fit samples with NumPyro on the CPU
+These scripts produce the model tour and the head-to-head numbers in the benchmark reports
+([25 October](../../docs/brms-parity/reports/benchmark-2026-10-25.pdf),
+[17 October](../../docs/brms-parity/reports/benchmark-2026-10-17.pdf)). Every fit samples with NumPyro on the CPU
 (four chains, 1000 warm-up and 1000 kept draws, target acceptance 0.9); nothing here needs a GPU.
 
 - `tour.py <out_dir>`: ten model classes on simulated data with known parameters — correlated slopes, ordinal,
