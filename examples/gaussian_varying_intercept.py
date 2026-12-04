@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-"""Researcher example for milestone M0: y ~ x + (1 | group), Gaussian, explicit priors.
+"""Gaussian model with a varying intercept: y ~ x + (1 | school), explicit priors.
 
-    .venv/bin/python examples/m0_varying_intercept.py                       # PyMC NUTS on CPU
-    .venv/bin/python examples/m0_varying_intercept.py --backend numpyro     # JAX/NumPyro on CPU
-    .venv/bin/python examples/m0_varying_intercept.py --backend numpyro --device gpu
-    .venv/bin/python examples/m0_varying_intercept.py --backend numpyro --device gpu \
-        --record docs/history/m0-evidence/gpu_record.json --compare docs/history/m0-evidence/B2_numpyro_cpu_record.json
+    python examples/gaussian_varying_intercept.py                       # PyMC NUTS on CPU
+    python examples/gaussian_varying_intercept.py --backend numpyro     # JAX/NumPyro on CPU
+    python examples/gaussian_varying_intercept.py --backend numpyro --device gpu
+    python examples/gaussian_varying_intercept.py --backend numpyro --device gpu \
+        --record gpu_record.json --compare cpu_record.json
 
-The GPU form is the reproducible command for the GPU validation. It errors clearly on
-a machine without a visible GPU rather than running on the CPU. ``--record`` writes the
+The last form records a GPU fit and checks it against an earlier CPU record. ``--device gpu``
+errors clearly on a machine without a visible GPU rather than running on the CPU. ``--record`` writes the
 fit record (``autobayes.session.fit_record``) as JSON; ``--compare`` checks the population-parameter
 means against an earlier record within four combined MCSE (``compare_records``).
 """

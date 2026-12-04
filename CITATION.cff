@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use AutoBayes in your work, please cite it as below."
+title: "AutoBayes: brms-style Bayesian multilevel models in Python"
+type: software
+authors:
+  - family-names: Dou
+    given-names: Andrew
+    alias: andrew-dou
+    website: "https://github.com/andrew-dou"
+version: 0.8.0
+license: MIT
+repository-code: "https://github.com/andrew-dou/AutoBayes"
+url: "https://github.com/andrew-dou/AutoBayes"
+abstract: >-
+  AutoBayes fits brms models in Python. It builds a brms formula, family and priors as the same
+  model in PyMC, samples it with NUTS on the CPU or through JAX/NumPyro on a CPU or GPU, and returns
+  brms's post-processing. Each supported construct is checked against brms 2.23's own design
+  matrices, log densities, gradients and predictions on frozen fixtures.
+keywords:
+  - bayesian
+  - brms
+  - multilevel models
+  - hierarchical models
+  - pymc
+  - jax
+  - numpyro
+  - statistics

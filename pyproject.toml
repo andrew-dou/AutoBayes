@@ -5,10 +5,23 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "autobayes"
 version = "0.8.0"
-description = "brms-like Bayesian hierarchical models on PyMC with a JAX/NumPyro device path (M0 Gaussian, M1 Bernoulli, M2 binomial counts, M3a-1 categorical predictors, M3a-2 numeric-by-categorical interaction, M3c-1 population-only models)"
+description = "brms-style Bayesian multilevel models in Python (PyMC + JAX), checked against brms's own log densities, gradients and predictions"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 license = { text = "MIT" }
+authors = [{ name = "Andrew Dou" }]
+keywords = ["bayesian", "brms", "multilevel models", "hierarchical models", "regression", "pymc", "jax", "numpyro",
+            "mcmc", "statistics"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
 # The tested stack, pinned exactly. Every result in docs/ was produced with these versions
 # (plus the ones in uv.lock); a different version is an untested combination, not a
 # supported one. Upgrades are deliberate slices with their own evidence.
@@ -24,6 +37,12 @@ dependencies = [
   "xarray==2026.7.0",
   "matplotlib==3.10.9",
 ]
+
+[project.urls]
+Homepage = "https://github.com/andrew-dou/AutoBayes"
+Documentation = "https://github.com/andrew-dou/AutoBayes/blob/main/docs/README.md"
+Source = "https://github.com/andrew-dou/AutoBayes"
+Issues = "https://github.com/andrew-dou/AutoBayes/issues"
 
 [project.optional-dependencies]
 jax = ["jax==0.10.2", "jaxlib==0.10.2", "numpyro==0.21.0"]

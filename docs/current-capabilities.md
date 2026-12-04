@@ -1,7 +1,8 @@
-# Current library capabilities — September 27, 2026
+# Current capabilities
 
-Snapshot of merged main `005ff442e9ff02edcf5bf6769dffa9cda2053caf` (PR17).
-This is a capability map, not a percentage of brms implemented.
+What AutoBayes supports, what checks each part and where it is documented, current through Tier G (3 November 2026).
+The table is the core as of 27 September 2026 (the PR17 snapshot, commit `005ff44`). The sections after it record each
+feature added since, in merge order, newest last. This is a capability map, not a percentage of brms implemented.
 
 | Surface | Merged behavior | Tests / documentation |
 | --- | --- | --- |

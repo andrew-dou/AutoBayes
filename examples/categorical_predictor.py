@@ -1,10 +1,10 @@
 #!/usr/bin/env python
-"""Researcher example for milestone M3a-1: one categorical predictor with a declared reference.
+"""One categorical predictor with a declared reference level.
 
     y ~ x + treatment + (1 | site), Gaussian, treatment in {control, low, high}, reference "control".
 
-    uv run --no-sync python examples/m3a1_categorical.py                    # PyMC NUTS on CPU
-    uv run --no-sync python examples/m3a1_categorical.py --backend numpyro  # JAX/NumPyro on CPU
+    python examples/categorical_predictor.py                    # PyMC NUTS on CPU
+    python examples/categorical_predictor.py --backend numpyro  # JAX/NumPyro on CPU
 
 The scenario: sites (rows nested in sites) receive one of three treatment arms; ``x`` is a
 standardised site-level covariate. The arm is declared categorical with an explicit reference,

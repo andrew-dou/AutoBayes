@@ -1,13 +1,11 @@
 #!/usr/bin/env python
-"""Researcher example for milestone M3c-1: a population-only model, no group-level term.
+"""A population-only model, with no group-level term.
 
     y ~ dose + arm + dose:arm, Gaussian; arm in {control, low, high}, reference "control"; no site term.
 
-    uv run --no-sync python examples/m3c1_population_only.py                    # PyMC NUTS on CPU
-    uv run --no-sync python examples/m3c1_population_only.py --backend numpyro  # JAX/NumPyro on CPU
+    python examples/population_only.py                    # PyMC NUTS on CPU
+    python examples/population_only.py --backend numpyro  # JAX/NumPyro on CPU
 
-The frozen model was sampled on both CPU backends in the bounded validation recorded in
-docs/history/m3c1-decision.md; its independent review and explicit gate correction are recorded there.
 The priors have no ``sd`` (there is no varying intercept) and predictions take rows without any grouping column.
 """
 import argparse

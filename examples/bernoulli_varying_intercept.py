@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Researcher example for milestone M1: a binary outcome nested in groups.
+"""Bernoulli model with a varying intercept: a binary outcome nested in groups.
 
     y ~ x + (1 | clinic), Bernoulli likelihood, logit link, explicit logit-scale priors.
 
-    .venv/bin/python examples/m1_bernoulli_varying_intercept.py                    # PyMC NUTS on CPU
-    .venv/bin/python examples/m1_bernoulli_varying_intercept.py --backend numpyro  # JAX/NumPyro on CPU
-    .venv/bin/python examples/m1_bernoulli_varying_intercept.py --backend numpyro --device gpu   # not yet run on a GPU
+    python examples/bernoulli_varying_intercept.py                    # PyMC NUTS on CPU
+    python examples/bernoulli_varying_intercept.py --backend numpyro  # JAX/NumPyro on CPU
+    python examples/bernoulli_varying_intercept.py --backend numpyro --device gpu   # not yet run on a GPU
 
 The scenario: patients (rows) nested in clinics (groups); ``x`` a standardised risk score;
 ``y`` whether the outcome occurred. The clinic intercepts absorb between-clinic differences

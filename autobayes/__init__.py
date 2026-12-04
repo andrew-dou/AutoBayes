@@ -1,49 +1,26 @@
-"""Bayesian hierarchical models built through Bambi/PyMC, with JAX/NumPyro sampling.
+"""AutoBayes: brms-style Bayesian multilevel models in Python.
 
-Response families: Gaussian and Student-t (nu fixed or learned) with identity links,
-Bernoulli and grouped binomial with a logit or probit link, Poisson and negative binomial
-counts and Gamma responses with a log link, lognormal responses with the identity
-link on the log-scale location, Beta proportions with a logit link and precision ``phi``, and zero-inflated and hurdle
-Poisson counts with the zero-inflation or hurdle probability ``zi`` / ``hu`` under a ``Beta`` prior, ordinal responses with
-brms's cumulative logit and probit models, its sratio, cratio and acat models (with category-specific effects ``cs(x)``; D04)
-and unordered categorical responses with one linear predictor per non-reference category,
-and finite mixtures of Gaussian components with ordered intercepts and Dirichlet mixing proportions; Weibull and
-exponential responses with a log link on the mean, skew-normal and ex-Gaussian responses parameterised by their mean, and
-shifted lognormal responses with a non-decision time below the smallest response (D01); beta-binomial responses with
-trials, a logit link on the mean success probability and a precision ``phi``, and geometric and dispersion-parameterised
-negative binomial counts (``negbinomial2``, ``sigma = 1 / shape``) with a log link (D02); zero-inflated and hurdle
-negative binomial counts, zero-inflated binomial successes and Beta proportions, and hurdle Gamma and lognormal
-responses (D03); zero-one-inflated Beta and extended-support Beta (``xbeta``) proportions on [0, 1], zero-inflated
-beta-binomial successes and hurdle ordinal (``hurdle_cumulative``) responses (E01); responses (D03); inverse Gaussian responses under brms's 1/mu^2 or log link, von Mises angles under its tan_half link,
-asymmetric Laplace responses for quantile regression (the quantile learned or fixed), Frechet responses with a log link on the
-mean, and generalized extreme value responses with brms's derived shape xi (E02); response times and decisions of brms's
-Wiener diffusion model, ``rt | dec(dec) ~ ...`` (F04).
-Count-matrix responses ``cbind(y1, ..., yK) | trials(n)`` with brms's multinomial and Dirichlet-multinomial families, one
-linear predictor per non-reference category, each with its own formula (F01a). Responses on the simplex, ``cbind(y1, ...,
-yK)``, under brms's dirichlet and logistic-normal families with one linear predictor per non-reference category (F01b).
-Survival times under brms's cox() proportional hazards model, ``time | cens(c) ~ ...``, its baseline hazard a cubic M-spline
-basis with a Dirichlet simplex of weights (F05).
-Supported formulas combine numeric and declared categorical predictors,
-numeric-by-categorical interactions, intercept controls, and optional multiple
-independent varying-intercept factors with independent or correlated varying slopes, and a formula of its own for the
-auxiliary parameter (``["y ~ x", "sigma ~ z"]``: sigma, shape or phi under a log link; E03: the Weibull's shape, the
-beta-binomial's phi, the zero-inflated negative binomial's zi, the hurdle lognormal's hu and the skew normal's alpha), and brms's monotonic effects
-``mo(x)`` of ordinal predictors with a Dirichlet prior on their simplex, brms's Gaussian processes ``gp(x)`` (exact) and
-``gp(x, k = 10, c = 5/4)`` (Hilbert-space approximation) of one numeric column, and brms's measurement-error term ``me(x, sdx)``
-and its missing-value imputation ``mi()`` in a list of formulas, one per response. Explicit priors are required;
-brms's own defaults are available explicitly with ``default_priors(formula, data, ...)``.
+Write a brms formula, family and priors. AutoBayes builds the same model in PyMC (through Bambi where Bambi
+covers it), samples it with NUTS on the CPU or through JAX/NumPyro on a CPU or GPU, and gives back brms's
+post-processing: predictions, ``log_lik``, PSIS-LOO, WAIC, ``bayes_R2``, ``hypothesis()`` and conditional effects.
+Every supported construct is checked against brms 2.23 on frozen fixtures. Anything not yet checked is refused with
+an error that names it.
 
-See docs/current-capabilities.md for supported composition, test entry points,
-and the distinction between deterministic checks, CPU examples and GPU evidence.
-Unsupported formulas and family options are rejected explicitly.
+    import autobayes as ab
+    priors = ab.Priors(intercept=ab.Normal(0, 2.5), b=ab.Normal(0, 1), sd=ab.HalfNormal(1))
+    model = ab.bernoulli("y ~ x + (1 | g)", df, priors)
+    fit = ab.fit(model, backend="numpyro", chains=4, seed=1)
+    model.predict(fit, kind="mean")
+
+Documentation: https://github.com/andrew-dou/AutoBayes (docs/README.md indexes the guides and
+docs/current-capabilities.md maps every supported construct).
 """
 import os as _os
 
 # Two JAX settings that must precede anything else, done at import because that is the
 # one place that reliably precedes a researcher's first jax.devices() call:
 # - float64. JAX defaults to float32, which is not acceptable for a log density you
-#   intend to trust (reference/failure-atlas.md, "Silent float32", in https://github.com/andrew-dou/autobayes-scaffold).
-#   fit() re-asserts it.
+#   intend to trust. fit() re-asserts it.
 # - the host device count, so CPU chains on the NumPyro path run in parallel. This is
 #   a no-op if JAX is already initialised (fit() then reports sequential chains and
 #   says why) and is skipped when AUTOBAYES_HOST_DEVICES=0.

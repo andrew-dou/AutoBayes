@@ -1,10 +1,10 @@
 #!/usr/bin/env python
-"""Researcher example for milestone M3a-2: a numeric-by-categorical interaction.
+"""A numeric-by-categorical interaction, with a varying intercept.
 
     y ~ dose + arm + dose:arm + (1 | site), Gaussian; arm in {control, low, high}, reference "control".
 
-    uv run --no-sync python examples/m3a2_interaction.py                    # PyMC NUTS on CPU
-    uv run --no-sync python examples/m3a2_interaction.py --backend numpyro  # JAX/NumPyro on CPU
+    python examples/interaction.py                    # PyMC NUTS on CPU
+    python examples/interaction.py --backend numpyro  # JAX/NumPyro on CPU
 
 Each arm has its own intercept and its own dose slope: the control arm's are ``Intercept`` (raw) and
 ``dose``; the others are expressed as differences ``arm[l]`` and ``dose:arm[l]``. The arms have

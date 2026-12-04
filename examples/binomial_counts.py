@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Researcher example for milestone M2: grouped binomial counts.
+"""Binomial model for grouped counts, with a varying intercept.
 
     deaths | trials(patients) ~ x + (1 | clinic), binomial likelihood, logit link, logit-scale priors.
 
-    uv run --no-sync python examples/m2_binomial_varying_intercept.py                    # PyMC NUTS on CPU
-    uv run --no-sync python examples/m2_binomial_varying_intercept.py --backend numpyro  # JAX/NumPyro on CPU
-    uv run --no-sync python examples/m2_binomial_varying_intercept.py --backend numpyro --device gpu   # not yet run on a GPU
+    python examples/binomial_counts.py                    # PyMC NUTS on CPU
+    python examples/binomial_counts.py --backend numpyro  # JAX/NumPyro on CPU
+    python examples/binomial_counts.py --backend numpyro --device gpu   # not yet run on a GPU
 
 The scenario: clinics (rows) each report how many of their patients had the outcome; ``x`` is
 a standardised clinic-level risk score. The clinic intercepts absorb between-clinic differences

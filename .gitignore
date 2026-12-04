@@ -35,8 +35,10 @@ venv/
 # os
 .DS_Store
 
-# build metadata from the editable install
+# build metadata and artifacts
 *.egg-info/
+build/
+dist/
 
 # the upstream log of brms, Stan Math and loo problems is kept locally until it is reported
 docs/brms-parity/upstream/
