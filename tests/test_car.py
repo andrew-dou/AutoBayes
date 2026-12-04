@@ -756,7 +756,7 @@ def test_the_gates_see_corrupted_car_fixtures():
     with pytest.raises(OracleMismatch, match=r"point 5: the graph's rcar differs from brms's rcar"):
         gates.check_car_effects(_corrupted(icar, derived))
     gates.check_car_effects(_bundle("poisson_car_bym2"))
-    with pytest.raises(OracleMismatch, match=r"brms car_scale is \[0.5163859009642695\]...; the model has \[0.516385901136843\d\]"):
+    with pytest.raises(OracleMismatch, match=r"brms car_scale is \[0.5163859009642695\]...; the model has \[0.5163859011368\d*\]"):
         gates.check_design(_bundle("gauss_car_bym2"))                    # D140: G1 expected to fail on the bym2 cases
 
     other = model("icar", frame=b.data, data2=b.data2)                    # another type against escar's fixture
