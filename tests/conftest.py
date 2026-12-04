@@ -118,3 +118,59 @@ def pytest_collection_modifyitems(config, items):
             marked.add(item.nodeid)
     config.sampling_nodeids = frozenset(marked)            # recorded before `-m` deselects anything
     config.collected_files = frozenset(item.nodeid.split("::")[0] for item in items)
+
+
+# -- CI shards ------------------------------------------------------------------------------------------------------------
+# AUTOBAYES_SHARD="k/n" (1 <= k <= n) keeps the k-th of n slices of the selected tests, so CI runs the suite as n parallel
+# jobs. A file's tests stay in one slice, except the oracle baseline's, which stay together per case (its module fixture
+# is built once per case). Slices are balanced greedily on test counts after `-m` has deselected, so every job computes
+# the same split.
+SHARD_BY_CASE = frozenset({"tests/oracle/test_baseline.py"})
+
+
+def shard_key(nodeid: str, case: str | None) -> str:
+    path = nodeid.split("::")[0]
+    return f"{path}[{case}]" if path in SHARD_BY_CASE and case is not None else path
+
+
+def assign_shards(sizes: dict[str, int], n: int) -> dict[str, int]:
+    """Each key's slice, 0-based: the largest groups first, each to the least loaded slice, ties to the lowest index."""
+    loads, owner = [0] * n, {}
+    for key in sorted(sizes, key=lambda k: (-sizes[k], k)):
+        slot = min(range(n), key=lambda s: (loads[s], s))
+        owner[key] = slot
+        loads[slot] += sizes[key]
+    return owner
+
+
+class _ShardPlugin:
+    def __init__(self, k: int, n: int):
+        self.k, self.n, self.kept, self.total = k, n, 0, 0
+
+    @pytest.hookimpl(trylast=True)                         # after `-m` and `-k` have deselected
+    def pytest_collection_modifyitems(self, config, items):
+        keys = [shard_key(it.nodeid, getattr(getattr(it, "callspec", None), "id", None)) for it in items]
+        sizes: dict[str, int] = {}
+        for key in keys:
+            sizes[key] = sizes.get(key, 0) + 1
+        owner = assign_shards(sizes, self.n)
+        keep, drop = [], []
+        for item, key in zip(items, keys):
+            (keep if owner[key] == self.k - 1 else drop).append(item)
+        self.kept, self.total = len(keep), len(items)
+        items[:] = keep
+        if drop:
+            config.hook.pytest_deselected(items=drop)
+
+    def pytest_report_collectionfinish(self, config, items):
+        return f"AUTOBAYES_SHARD {self.k}/{self.n}: {self.kept} of {self.total} selected tests"
+
+
+def pytest_configure(config):
+    spec = os.environ.get("AUTOBAYES_SHARD", "").strip()
+    if not spec:
+        return
+    m = re.fullmatch(r"(\d+)/(\d+)", spec)
+    if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+        raise pytest.UsageError(f"AUTOBAYES_SHARD must be k/n with 1 <= k <= n, not {spec!r}")
+    config.pluginmanager.register(_ShardPlugin(int(m.group(1)), int(m.group(2))), "autobayes-shard")

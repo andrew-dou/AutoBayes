@@ -1,7 +1,8 @@
 name: fast checks
 
 # CPU only, on the pinned stack in uv.lock. Evidence for that environment, not for other
-# versions. The slow sampling suite is a separate manual workflow (slow.yml).
+# versions. The suite runs as six parallel shards (AUTOBAYES_SHARD, tests/conftest.py), each
+# inside its own time limit. The slow sampling suite is a separate manual workflow (slow.yml).
 on:
   push:
   pull_request:
@@ -15,11 +16,17 @@ permissions:
 
 jobs:
   fast:
+    name: fast (shard ${{ matrix.shard }} of 6)
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     env:
+      AUTOBAYES_SHARD: ${{ matrix.shard }}/6
       PYTENSOR_FLAGS: base_compiledir=${{ github.workspace }}/.pytensor-ci
-      AUTOBAYES_EVIDENCE_DIR: ${{ github.workspace }}/evidence-runs/ci-fast-${{ github.run_id }}-${{ github.run_attempt }}
+      AUTOBAYES_EVIDENCE_DIR: ${{ github.workspace }}/evidence-runs/ci-fast-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@v4
@@ -32,13 +39,13 @@ jobs:
           uv sync --locked --extra jax --extra dev
       - name: Environment report
         run: uv run --no-sync python -c "from autobayes.session import environment, format_environment; print(format_environment(environment()))"
-      - name: Fast suite
-        run: uv run --no-sync pytest tests -q -m "not slow" -p no:cacheprovider --junitxml=evidence-runs/junit-fast.xml
+      - name: Fast suite, one shard
+        run: uv run --no-sync pytest tests -q -m "not slow" -p no:cacheprovider --durations=20 --junitxml=evidence-runs/junit-fast-${{ matrix.shard }}.xml
       - name: Upload evidence and junit
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fast-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          name: fast-evidence-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
           path: evidence-runs/
           if-no-files-found: warn
           retention-days: 30
